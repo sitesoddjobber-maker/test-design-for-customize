@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHATONA カスタマイザーUI 5案</title>
+<link rel="stylesheet" href="assets/customizer.css">
+<style>
+  body{background:var(--bg);}
+  .wrap{max-width:1080px;margin:0 auto;padding:clamp(36px,5vw,56px) clamp(16px,3vw,22px) 80px;}
+  header .eyebrow{margin-bottom:10px;}
+  header h1{font-family:var(--serif);font-size:clamp(30px,5vw,40px);font-weight:500;margin:0 0 8px;}
+  header p{color:var(--sub);font-size:14px;line-height:1.85;max-width:720px;}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;margin-top:38px;}
+  .card{background:#fff;border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--line);
+    transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;}
+  .card:hover{transform:translateY(-4px);box-shadow:0 26px 44px -28px rgba(40,32,22,.42);}
+  .card .thumb{aspect-ratio:16/11;background:#f0ece5 center/contain no-repeat;border-bottom:1px solid var(--line);}
+  .card .thumb.dark{background-color:#1b1916;}
+  .card .body{padding:18px 20px 22px;}
+  .card .no{font-family:var(--en);letter-spacing:.14em;font-size:11px;color:var(--beige);}
+  .card h2{font-size:18px;margin:6px 0 8px;}
+  .card p{font-size:12.5px;color:var(--sub);line-height:1.75;margin:0;}
+  .card .meta{margin-top:12px;font-size:11px;color:#a89f93;line-height:1.6;}
+  .card .tag{display:inline-block;margin-top:12px;font-family:var(--en);font-size:11px;letter-spacing:.1em;color:var(--ink);}
+  .notebox{margin-top:42px;padding:22px 26px;background:#fffaf0;border:1px solid #ece2cc;border-radius:8px;}
+  .notebox h3{margin:0 0 10px;font-size:14px;}
+  .notebox ul{margin:0;padding-left:18px;color:var(--sub);font-size:13px;line-height:1.9;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">CHATONA ・ Customizer UI ・ 5 Designs</div>
+    <h1>カスタマイズ画面 デザイン案（5種）</h1>
+    <p>「OPEN THE DOOR スマホカードケース」のカスタマイズUI、5つのデザイン提案。すべて<b>ストラップ実画像でライブプレビュー</b>・刻印ライブプレビュー・スマホ対応。各カードをクリックで実際に操作できます。</p>
+  </header>
+
+  <div class="cards">
+    <a class="card" href="optimal.html"><div class="thumb" style="background-image:url('images/straps/strap_01_TOURTERELLE-BEIGE.jpg')"></div><div class="body">
+      <div class="no">DESIGN 01 ・ TAB</div><h2>タブ式</h2>
+      <p>パーツをタブで切替、選択中だけ表示。タブの色ドットで全選択状態が一目で分かり、迷わずシンプル。</p>
+      <div class="meta">向き：万人向け・分かりやすさ重視</div><span class="tag">開く →</span></div></a>
+
+    <a class="card" href="design-classic.html"><div class="thumb" style="background-image:url('images/straps/strap_02_CHERRY-PINK.jpg')"></div><div class="body">
+      <div class="no">DESIGN 02 ・ SHOWCASE</div><h2>クラシック・ショーケース</h2>
+      <p>左に大きな実写プレビュー＋実写サムネ、右に全項目を一覧。一目で全部見渡せる王道EC型。</p>
+      <div class="meta">向き：比較しながらじっくり選びたい人</div><span class="tag">開く →</span></div></a>
+
+    <a class="card" href="design-atelier.html"><div class="thumb dark" style="background-image:url('images/straps/strap_04_DRAGEE-BLUE.jpg')"></div><div class="body">
+      <div class="no">DESIGN 03 ・ ATELIER</div><h2>アトリエ（没入・高級感）</h2>
+      <p>ダーク基調に商品を浮かせる没入型。ブランドコピーと希少性を主役に、ラグジュアリーな世界観で魅せる。</p>
+      <div class="meta">向き：ブランド価値・高単価訴求</div><span class="tag">開く →</span></div></a>
+
+    <a class="card" href="design-guide.html"><div class="thumb" style="background-image:url('images/straps/strap_05_FRESH-ORANGE.jpg')"></div><div class="body">
+      <div class="no">DESIGN 04 ・ GUIDE</div><h2>ガイド・ウィザード</h2>
+      <p>機種→本体→カード→ストラップ→刻印を1つずつ。進捗バーで迷わせず完遂。おすすめ配色から開始も可。</p>
+      <div class="meta">向き：初購入者・離脱対策</div><span class="tag">開く →</span></div></a>
+
+    <a class="card" href="design-editorial.html"><div class="thumb" style="background-image:url('images/straps/strap_06_ETOUPE-BROWN.jpg')"></div><div class="body">
+      <div class="no">DESIGN 05 ・ EDITORIAL</div><h2>エディトリアル（大ビジュアル）</h2>
+      <p>大きな実写を主役に、ミニマルな選択UI。ストラップは実写サムネで選ぶ雑誌的な見せ方。世界観重視。</p>
+      <div class="meta">向き：ビジュアル・ブランディング重視</div><span class="tag">開く →</span></div></a>
+  </div>
+
+  <div class="notebox">
+    <h3>前提・注意</h3>
+    <ul>
+      <li>ストラップは<b>単色7色のみ実画像あり</b>。両面ツートン7種は表面色の代表画像で表示（撮影 or 画像生成で解消可能）。</li>
+      <li>本体カラー・カードケースもUI上は選べますが実画像はベージュ本体のみ。<b>本ページ内で本体色を切り替える理想形にはSKU/商品構造の再設計</b>が必要です。</li>
+      <li>刻印プレビューの位置・組み合わせ数はデモ用。「カートに追加」はアラート表示で実決済はしません。</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

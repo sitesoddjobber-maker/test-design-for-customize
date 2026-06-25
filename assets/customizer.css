@@ -1,0 +1,60 @@
+/* CHATONA カスタマイザー 共通スタイル */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500;600&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap');
+
+:root{
+  --ink:#26221d;
+  --sub:#7c736a;
+  --line:#e7e1d8;
+  --bg:#f6f3ee;
+  --paper:#ffffff;
+  --beige:#b3a18d;
+  --accent:#26221d;
+  --serif:'Cormorant Garamond', serif;
+  --en:'Jost', sans-serif;
+  --jp:'Zen Kaku Gothic New', sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;color:var(--ink);font-family:var(--jp);-webkit-font-smoothing:antialiased;}
+img{display:block;max-width:100%;}
+button{font-family:inherit;cursor:pointer;}
+
+/* スウォッチ共通 */
+.sw{
+  width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.14);
+  padding:0;position:relative;transition:transform .15s, box-shadow .15s;
+  outline:none;
+}
+.sw:hover{transform:scale(1.08);}
+.sw.is-sel{box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--ink);}
+.sw.is-sel::after{
+  content:"";position:absolute;inset:0;border-radius:50%;
+}
+.sw--blank{background:#fff !important;}
+.sw--blank::before{
+  content:"";position:absolute;top:50%;left:10%;width:80%;height:1.5px;background:#c2392f;
+  transform:rotate(-45deg);transform-origin:center;
+}
+.sw-row{display:flex;flex-wrap:wrap;gap:9px;}
+
+/* ラベル類 */
+.eyebrow{font-family:var(--en);letter-spacing:.22em;text-transform:uppercase;font-size:11px;color:var(--sub);}
+.opt-label{font-family:var(--en);letter-spacing:.05em;font-size:13px;color:var(--sub);margin-bottom:9px;}
+.opt-label b{color:var(--ink);font-weight:500;}
+
+/* CTA */
+.btn-cart{
+  width:100%;border:none;background:var(--ink);color:#fff;font-family:var(--en);
+  letter-spacing:.14em;font-size:14px;padding:18px;border-radius:2px;transition:opacity .2s;
+}
+.btn-cart:hover{opacity:.85;}
+.btn-cart:disabled{background:#bdb6ab;cursor:not-allowed;}
+
+/* バッジ */
+.combo-badge{
+  display:inline-flex;align-items:center;gap:7px;font-family:var(--en);font-size:12px;
+  letter-spacing:.08em;color:var(--sub);
+}
+.combo-badge b{color:var(--ink);font-weight:600;font-size:15px;}
+
+/* 注記 */
+.note{font-size:11.5px;color:var(--sub);line-height:1.6;}

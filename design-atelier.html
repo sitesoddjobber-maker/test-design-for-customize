@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHATONA｜案③ アトリエ（没入）</title>
+<link rel="stylesheet" href="assets/customizer.css">
+<style>
+  :root{--d-ink:#f3efe8;--d-sub:#a39c90;--d-line:rgba(255,255,255,.13);--bar-h:74px;}
+  body{background:#1b1916;color:var(--d-ink);}
+  .atelier{display:grid;grid-template-columns:1fr minmax(380px,420px);min-height:100vh;max-width:1640px;margin-inline:auto;padding-inline:clamp(12px,2vw,40px);}
+  /* ステージ */
+  .stage{position:relative;display:flex;align-items:center;justify-content:center;padding:40px;
+    background:radial-gradient(circle at 50% 36%,#37322b 0%,#1b1916 64%);container-type:size;}
+  .copy{position:absolute;top:clamp(28px,4vw,46px);left:clamp(28px,4vw,52px);}
+  .copy .b{font-family:var(--en);letter-spacing:.34em;font-size:12px;color:var(--d-sub);}
+  .copy h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.4vw,44px);margin:14px 0 0;line-height:1.08;letter-spacing:.02em;}
+  .copy p{font-family:var(--en);letter-spacing:.18em;font-size:11px;color:var(--d-sub);text-transform:uppercase;margin-top:9px;}
+  .herobox{width:min(54cqw,440px);aspect-ratio:3/4;filter:drop-shadow(0 50px 60px rgba(0,0,0,.55));}
+  .herobox{position:relative;}
+  .herobox .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .42s;}
+  .herobox .layer-strap{z-index:0;}
+  .herobox .layer-body{z-index:1;}
+  .herobox .layer-card{z-index:2;}
+  .herobox .layer.hide{opacity:0;}
+  .body-fallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:1;}
+  .body-fallback.show{display:flex;}
+  .body-fallback .chip{width:76px;height:108px;border-radius:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);}
+  .body-fallback .ft{font-size:11px;color:var(--d-sub);}
+  /* 刻印プレビューは一旦非表示（刻印タブ・項目はUIに残す） */
+  .engrave-ov{display:none;position:absolute;top:43%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;letter-spacing:.16em;
+    font-size:clamp(13px,1.4vw,17px);color:#cfd2d6;text-shadow:0 1px 2px rgba(0,0,0,.5);transition:.2s;white-space:nowrap;}
+  .engrave-ov.ph{opacity:.0;}
+  .rarity{position:absolute;bottom:clamp(28px,4vw,46px);left:clamp(28px,4vw,52px);font-family:var(--en);}
+  .rarity b{font-size:clamp(28px,3.4vw,38px);font-weight:300;}
+  .rarity span{display:block;font-size:11px;letter-spacing:.18em;color:var(--d-sub);text-transform:uppercase;margin-top:2px;}
+  .realnote{position:absolute;bottom:clamp(26px,4vw,44px);right:24px;font-size:11px;color:var(--d-sub);opacity:0;transition:.2s;}
+  .realnote.show{opacity:1;}
+  /* パネル */
+  .panel{background:#221f1b;border-left:1px solid var(--d-line);padding:clamp(30px,3vw,44px) clamp(22px,2.4vw,38px) calc(var(--bar-h)+30px);overflow-y:auto;}
+  .panel .pt{font-family:var(--serif);font-size:25px;font-weight:500;margin:0;}
+  .panel .ps{font-family:var(--en);letter-spacing:.16em;font-size:11px;color:var(--d-sub);text-transform:uppercase;margin:6px 0 0;}
+  .presets{margin:22px 0 4px;}
+  .presets .pl{font-size:11px;color:var(--d-sub);margin-bottom:9px;}
+  .preset-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;}
+  .preset-row::-webkit-scrollbar{display:none;}
+  .preset{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--d-line);background:#1b1916;border-radius:99px;
+    padding:7px 12px 7px 7px;font-size:11px;white-space:nowrap;color:var(--d-ink);}
+  .preset.sel{border-color:var(--d-ink);background:#2a2722;}
+  .preset .d{display:flex}.preset .d i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.2);margin-left:-4px}
+  .preset .d i:first-child{margin-left:0}
+  .grp{padding:15px 16px;border:1px solid var(--d-line);border-radius:8px;margin-bottom:10px;background:#1f1c18;}
+  .grp .l{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;}
+  .grp .l .k{font-family:var(--en);font-size:12px;letter-spacing:.05em;color:var(--d-sub);}
+  .grp .l .k .req{color:#e0857a;}
+  .grp .l .v{font-size:13px;text-align:right;}
+  .sw{border-color:rgba(255,255,255,.2);width:34px;height:34px;}
+  @media(hover:none){.sw{width:40px;height:40px;}}
+  .sw.is-sel{box-shadow:0 0 0 2px #221f1b,0 0 0 3.5px var(--d-ink);}
+  .sw--blank{background:#2a2722!important;}.sw--blank::before{background:#e0857a;}
+  .strap-row{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;}
+  .strap-row::-webkit-scrollbar{display:none;}.strap-row .sw{flex:0 0 auto;}
+  .eng input{width:100%;padding:13px 14px;background:#1b1916;border:1px solid var(--d-line);color:var(--d-ink);border-radius:4px;font-family:var(--jp);font-size:15px;margin-bottom:13px;}
+  .eng input::placeholder{color:#6f685e;}
+  .eng .erow{display:flex;gap:22px;flex-wrap:wrap;}
+  .eng .sl{font-family:var(--en);font-size:11px;color:var(--d-sub);margin-bottom:8px;}
+  .fonts{display:flex;gap:8px;}
+  .fontbtn{border:1px solid var(--d-line);background:#1b1916;color:var(--d-ink);border-radius:6px;width:44px;height:40px;font-size:16px;}
+  .fontbtn.sel{border-color:var(--d-ink);}
+  .fontbtn.f-serif{font-family:var(--serif);}.fontbtn.f-sans{font-family:var(--en);}.fontbtn.f-script{font-family:'Cormorant Garamond',cursive;font-style:italic;}
+  select{width:100%;padding:14px;background:#1b1916;border:1px solid var(--d-line);color:var(--d-ink);border-radius:4px;font-family:var(--jp);font-size:15px;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a39c90' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+  select.miss{border-color:#e0857a;}
+  /* CTA */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(34,31,27,.96);backdrop-filter:blur(12px);
+    border-top:1px solid var(--d-line);padding:11px clamp(20px,3vw,38px) calc(11px + env(safe-area-inset-bottom));}
+  .bar .inner{display:flex;align-items:center;gap:16px;justify-content:flex-end;max-width:1400px;margin:0 auto;}
+  .bar .p{font-family:var(--en);margin-right:auto;}.bar .p b{font-size:clamp(18px,4.4vw,21px);}.bar .p span{display:block;font-size:10px;color:var(--d-sub);letter-spacing:.06em;}
+  .btn-cart{background:#f3efe8;color:#1b1916;flex:0 0 auto;width:auto;padding:16px 30px;}
+  .btn-cart:disabled{background:#48433c;color:#a39c90;}
+  @media(max-width:920px){
+    .atelier{display:block;}
+    .stage{height:auto;container-type:normal;flex-direction:column;padding:clamp(24px,6vw,40px);}
+    .copy{position:static;text-align:center;margin-bottom:14px;}
+    .herobox{width:min(70vw,300px);margin:0 auto;}
+    .rarity{position:static;text-align:center;margin-top:16px;}
+    .realnote{position:static;text-align:center;margin-top:8px;}
+    .panel{border-left:none;border-top:1px solid var(--d-line);}
+    .bar .inner{justify-content:space-between;}
+  }
+  @media(max-width:480px){.btn-cart{padding:15px 20px;}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="atelier">
+  <div class="stage">
+    <div class="copy"><div class="b">C H A T O N A</div><h1>Create<br>Your Own Colors</h1><p>Open The Door ・ Card Case</p></div>
+    <div class="herobox" id="heroBox">
+      <img class="layer layer-strap" id="strapImg" src="" alt="ストラップ">
+      <img class="layer layer-body"  id="bodyImg"  src="" alt="本体">
+      <img class="layer layer-card"  id="cardImg"  src="" alt="カードケース">
+      <div class="body-fallback" id="bodyFb"><span class="chip" id="bodyChip"></span><span class="ft">本体カラー（実画像準備中）</span></div>
+      <div class="engrave-ov ph" id="ov">YOUR NAME</div>
+    </div>
+    <div class="realnote" id="realnote">両面仕様は表面色の代表画像</div>
+  </div>
+
+  <aside class="panel">
+    <p class="ps">Atelier ・ Customize</p>
+    <div class="presets"><div class="pl">おすすめ配色から選ぶ</div><div class="preset-row" id="presetRow"></div></div>
+    <div class="grp"><div class="l"><span class="k">本体カラー</span><span class="v" id="v-body"></span></div><div class="sw-row" id="bodyRow"></div></div>
+    <div class="grp"><div class="l"><span class="k">カードケース</span><span class="v" id="v-card"></span></div><div class="sw-row" id="cardRow"></div></div>
+    <div class="grp"><div class="l"><span class="k">ストラップ</span><span class="v" id="v-strap"></span></div><div class="strap-row" id="strapRow"></div></div>
+    <div class="grp eng"><div class="l"><span class="k">刻印（無料）</span><span class="v" id="charcount">0 / 3</span></div>
+      <input id="etext" maxlength="3" placeholder="例）A.H">
+      <div class="erow"><div><div class="sl">箔の色</div><div class="sw-row" id="foilRow"></div></div>
+        <div><div class="sl">書体</div><div class="fonts" id="fonts">
+          <button class="fontbtn f-serif sel" data-f="serif">Aa</button><button class="fontbtn f-sans" data-f="sans">Aa</button><button class="fontbtn f-script" data-f="script">Aa</button></div></div></div></div>
+    <div class="grp"><div class="l"><span class="k">機種 <span class="req">*</span></span><span class="v" id="v-model">未選択</span></div>
+      <select id="model"><option value="">― 選択してください ―</option></select></div>
+  </aside>
+</div>
+
+<div class="bar"><div class="inner">
+  <div class="p"><b id="barprice">¥29,920</b><span>税込・送料無料</span></div>
+  <button class="btn-cart" id="cart" disabled>機種を選択してください</button>
+</div></div>
+
+<script src="assets/case-data.js"></script>
+<script>
+const S={body:0,card:0,strap:0,foil:0,model:'',text:'',font:'serif'};
+const FONTMAP={serif:"'Cormorant Garamond',serif",sans:"'Jost',sans-serif",script:"'Cormorant Garamond',cursive"};
+const PRESETS=[{n:'王道ベージュ',body:0,card:0,strap:0,foil:0},{n:'モノトーン',body:3,card:0,strap:6,foil:1},
+  {n:'差し色オレンジ',body:0,card:0,strap:4,foil:2},{n:'ブルー基調',body:4,card:3,strap:3,foil:0},{n:'ピンク',body:6,card:6,strap:1,foil:2}];
+function row(mount,list,key,foil){mount.innerHTML='';list.forEach((it,i)=>{const b=document.createElement('button');
+  b.className='sw'+(i===S[key]?' is-sel':'');if(foil&&it.c==='transparent')b.classList.add('sw--blank');else b.setAttribute('style',swStyle(it));
+  b.title=it.n;b.onclick=()=>{S[key]=i;render();};mount.appendChild(b);});}
+function presets(){const m=document.getElementById('presetRow');m.innerHTML='';PRESETS.forEach(p=>{
+  const sel=S.body===p.body&&S.card===p.card&&S.strap===p.strap&&S.foil===p.foil;const b=document.createElement('button');b.className='preset'+(sel?' sel':'');
+  b.innerHTML=`<span class="d"><i style="background:${BODY[p.body].c}"></i><i style="background:${CARD[p.card].c}"></i><i style="background:${STRAPS[p.strap].f}"></i></span>${p.n}`;
+  b.onclick=()=>{S.body=p.body;S.card=p.card;S.strap=p.strap;S.foil=p.foil;render();};m.appendChild(b);});}
+function overlay(){const ov=document.getElementById('ov'),f=FOIL[S.foil];
+  if(!S.text){ov.classList.add('ph');}else{ov.textContent=S.text;ov.classList.remove('ph');}
+  ov.style.fontFamily=FONTMAP[S.font];ov.style.fontStyle=S.font==='script'?'italic':'normal';ov.style.color=f.c==='transparent'?'rgba(255,255,255,.3)':f.c;}
+function setLayer(el,src){if(!src){el.classList.add('hide');return;}if(el.getAttribute('src')!==src){el.classList.add('hide');setTimeout(()=>{el.src=src;el.classList.remove('hide');},200);}else{el.classList.remove('hide');}}
+function renderStage(){
+  const bsrc=bodyImgSrc(S.body),bodyImg=document.getElementById('bodyImg'),fb=document.getElementById('bodyFb');
+  if(bsrc){fb.classList.remove('show');setLayer(bodyImg,bsrc);}else{bodyImg.classList.add('hide');fb.classList.add('show');document.getElementById('bodyChip').style.background=BODY[S.body].c;}
+  setLayer(document.getElementById('strapImg'),strapImgSrc(S.strap));
+  setLayer(document.getElementById('cardImg'),cardImgSrc(S.card));
+}
+function render(){
+  renderStage();
+  document.getElementById('realnote').classList.toggle('show',!STRAPS[S.strap].real||!bodyImgSrc(S.body));
+  presets();row(document.getElementById('bodyRow'),BODY,'body');row(document.getElementById('cardRow'),CARD,'card');
+  row(document.getElementById('strapRow'),STRAPS,'strap');row(document.getElementById('foilRow'),FOIL,'foil',true);overlay();
+  document.getElementById('v-body').textContent=BODY[S.body].n;
+  document.getElementById('v-card').textContent=CARD[S.card].n+'（内面 '+CARD[S.card].innerName+'）';
+  document.getElementById('v-strap').textContent=STRAPS[S.strap].n;
+  document.getElementById('v-model').textContent=S.model||'未選択';
+  document.getElementById('charcount').textContent=S.text.length+' / 3';
+  const pr=yen(BASE_PRICE+FOIL[S.foil].add);document.getElementById('barprice').textContent=pr;
+  const c=document.getElementById('cart');if(S.model){c.disabled=false;c.textContent='ショッピングバッグに追加';}else{c.disabled=true;c.textContent='機種を選択してください';}
+}
+document.getElementById('etext').oninput=e=>{S.text=e.target.value;render();};
+document.querySelectorAll('#fonts .fontbtn').forEach(b=>b.onclick=()=>{S.font=b.dataset.f;
+  document.querySelectorAll('#fonts .fontbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');overlay();});
+const sel=document.getElementById('model');MODELS.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o);});
+sel.onchange=()=>{S.model=sel.value;sel.classList.remove('miss');render();};
+document.getElementById('cart').onclick=()=>{const c=document.getElementById('cart');
+  if(c.disabled){sel.classList.add('miss');sel.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  alert(`カートに追加（デモ）\n機種:${S.model}\n${BODY[S.body].n} / ${CARD[S.card].n} / ${STRAPS[S.strap].n}\n刻印:${FOIL[S.foil].n}${S.text?'「'+S.text+'」':''}\n${yen(BASE_PRICE+FOIL[S.foil].add)}`);};
+render();
+</script>
+</body>
+</html>

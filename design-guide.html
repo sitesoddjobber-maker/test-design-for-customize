@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHATONA｜案④ ガイド・ウィザード</title>
+<link rel="stylesheet" href="assets/customizer.css">
+<style>
+  :root{--bar-h:78px;}
+  body{background:var(--bg);}
+  .wrap{max-width:1080px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+  /* 進捗 */
+  .steps{display:flex;justify-content:center;gap:0;padding:clamp(22px,3vw,32px) clamp(16px,3vw,24px) 4px;overflow-x:auto;scrollbar-width:none;}
+  .steps::-webkit-scrollbar{display:none;}
+  .step{display:flex;flex-direction:column;align-items:center;flex:1 0 auto;min-width:78px;max-width:150px;position:relative;}
+  .step::before{content:"";position:absolute;top:16px;left:-50%;width:100%;height:1.5px;background:var(--line);z-index:0;}
+  .step:first-child::before{display:none;}
+  .step.done::before{background:var(--ink);}
+  .step .dot{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;
+    font-family:var(--en);font-size:13px;color:var(--sub);z-index:1;transition:.2s;}
+  .step.active .dot{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 4px rgba(38,34,29,.06);}
+  .step.done .dot{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .step label{font-family:var(--en);font-size:10.5px;letter-spacing:.06em;color:var(--sub);margin-top:8px;text-transform:uppercase;white-space:nowrap;}
+  .step.active label{color:var(--ink);}
+  /* 本体 */
+  .stage{flex:1;display:grid;grid-template-columns:1fr 380px;gap:clamp(24px,4vw,44px);align-items:center;
+    padding:clamp(20px,3vw,34px) clamp(20px,4vw,40px) calc(var(--bar-h)+24px);max-width:1000px;margin:0 auto;width:100%;}
+  .preview{container-type:inline-size;background:#fff;border-radius:8px;aspect-ratio:3/4;overflow:hidden;position:relative;box-shadow:0 34px 64px -44px rgba(40,32,22,.5);}
+  .preview .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s;}
+  .preview .layer-strap{z-index:0;}
+  .preview .layer-body{z-index:1;}
+  .preview .layer-card{z-index:2;}
+  .preview .layer.hide{opacity:0;}
+  .body-fallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:1;}
+  .body-fallback.show{display:flex;}
+  .body-fallback .chip{width:78px;height:110px;border-radius:14px;box-shadow:0 10px 24px -12px rgba(0,0,0,.45);}
+  .body-fallback .ft{font-size:11px;color:var(--sub);}
+  .preview .rb{position:absolute;top:14px;left:14px;font-family:var(--en);font-size:clamp(10px,2.6cqw,12px);background:rgba(255,255,255,.88);padding:5px 12px;border-radius:99px;}
+  /* 刻印プレビューは一旦非表示（刻印ステップ・項目はUIに残す） */
+  .engrave-ov{display:none;position:absolute;top:43%;left:0;right:0;text-align:center;pointer-events:none;letter-spacing:.16em;font-size:4cqw;color:#cfd2d6;text-shadow:0 1px 1px rgba(0,0,0,.45);transition:.2s;white-space:nowrap;overflow:hidden;}
+  .engrave-ov.ph{opacity:.3;font-style:italic;}
+  .panel{border:1px solid var(--line);border-radius:8px;padding:clamp(20px,3vw,28px);background:#fff;}
+  .panel .pe{font-family:var(--en);letter-spacing:.06em;font-size:12px;color:var(--sub);text-transform:uppercase;}
+  .panel h2{font-family:var(--serif);font-size:clamp(26px,3.6vw,32px);font-weight:500;margin:6px 0 6px;line-height:1.12;}
+  .panel .cur{font-family:var(--en);font-size:13px;color:var(--ink);margin-bottom:18px;min-height:18px;letter-spacing:.02em;}
+  .swbig{display:flex;flex-wrap:wrap;gap:12px;}
+  .swbig.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;}
+  .swbig.scroll::-webkit-scrollbar{display:none;}
+  .swbig .sw{width:44px;height:44px;flex:0 0 auto;}
+  .presets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:16px;padding-bottom:4px;}
+  .presets::-webkit-scrollbar{display:none;}
+  .preset{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px 7px 7px;font-size:11.5px;white-space:nowrap;}
+  .preset.sel{border-color:var(--ink);background:#faf7f2;}
+  .preset .d{display:flex}.preset .d i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.1);margin-left:-4px}.preset .d i:first-child{margin-left:0}
+  select{width:100%;padding:15px;border:1px solid var(--line);border-radius:4px;background:#fff;font-family:var(--jp);font-size:15px;}
+  .eng input{width:100%;padding:14px;border:1px solid var(--line);border-radius:4px;font-family:var(--jp);font-size:15px;margin-bottom:14px;}
+  .eng .erow{display:flex;gap:24px;flex-wrap:wrap;}
+  .eng .sl{font-family:var(--en);font-size:11px;color:var(--sub);margin-bottom:8px;}
+  .fonts{display:flex;gap:8px;}.fontbtn{border:1px solid var(--line);background:#fff;border-radius:6px;width:46px;height:42px;font-size:16px;}
+  .fontbtn.sel{border-color:var(--ink);}.fontbtn.f-serif{font-family:var(--serif);}.fontbtn.f-sans{font-family:var(--en);}.fontbtn.f-script{font-family:'Cormorant Garamond',cursive;font-style:italic;}
+  .desc{font-size:12px;color:var(--sub);line-height:1.7;margin-top:16px;}
+  /* フッターバー */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(246,243,238,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:12px clamp(20px,4vw,40px) calc(12px + env(safe-area-inset-bottom));}
+  .bar .inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;}
+  .bar .pinfo{font-family:var(--en);}.bar .pinfo b{font-size:clamp(18px,4.4vw,22px);}.bar .pinfo span{display:block;font-size:10px;color:var(--sub);letter-spacing:.08em;}
+  .nav{display:flex;gap:10px;}
+  .btn{font-family:var(--en);letter-spacing:.1em;font-size:13px;padding:15px 26px;border-radius:2px;border:1px solid var(--ink);background:#fff;color:var(--ink);}
+  .btn.prim{background:var(--ink);color:#fff;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  @media(max-width:780px){
+    .stage{grid-template-columns:1fr;gap:18px;}
+    .preview{max-width:min(64vw,240px);margin:0 auto;order:-1;}
+    .step label{font-size:9.5px;}
+    .btn{padding:14px 20px;}
+  }
+  @media(max-width:430px){.step{min-width:62px;}.step label{display:none;}.preview{max-width:54vw;}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="steps" id="steps"></div>
+  <div class="stage">
+    <div class="preview" id="preview"><span class="rb" id="rb">STEP 1 / 5</span>
+      <img class="layer layer-strap" id="strapImg" src="" alt="ストラップ">
+      <img class="layer layer-body"  id="bodyImg"  src="" alt="本体">
+      <img class="layer layer-card"  id="cardImg"  src="" alt="カードケース">
+      <div class="body-fallback" id="bodyFb"><span class="chip" id="bodyChip"></span><span class="ft">本体カラー（実画像準備中）</span></div>
+      <div class="engrave-ov ph" id="ov">YOUR NAME</div></div>
+    <div class="panel" id="panel"></div>
+  </div>
+  <div class="bar"><div class="inner">
+    <div class="pinfo"><b id="price">¥29,920</b><span>税込・送料無料</span></div>
+    <div class="nav"><button class="btn" id="prev">戻る</button><button class="btn prim" id="next">次へ</button></div>
+  </div></div>
+</div>
+
+<script src="assets/case-data.js"></script>
+<script>
+const S={body:0,card:0,strap:0,foil:0,model:'',text:'',font:'serif'};
+const FONTMAP={serif:"'Cormorant Garamond',serif",sans:"'Jost',sans-serif",script:"'Cormorant Garamond',cursive"};
+const PRESETS=[{n:'王道ベージュ',body:0,card:0,strap:0,foil:0},{n:'モノトーン',body:3,card:0,strap:6,foil:1},
+  {n:'差し色オレンジ',body:0,card:0,strap:4,foil:2},{n:'ブルー基調',body:4,card:3,strap:3,foil:0},{n:'ピンク',body:6,card:6,strap:1,foil:2}];
+const STEPS=[
+  {key:'model',label:'機種',en:'Model',jp:'機種を選ぶ'},
+  {key:'body', label:'本体',en:'Body', jp:'本体カラーを選ぶ',list:BODY},
+  {key:'card', label:'カード',en:'Card',jp:'カードケースを選ぶ',list:CARD},
+  {key:'strap',label:'ストラップ',en:'Strap',jp:'ストラップを選ぶ',list:STRAPS},
+  {key:'foil', label:'刻印',en:'Engrave',jp:'刻印を入れる'},
+];
+let step=0, maxR=0;
+function setLayer(el,src){if(!src){el.classList.add('hide');return;}if(el.getAttribute('src')!==src){el.classList.add('hide');setTimeout(()=>{el.src=src;el.classList.remove('hide');},190);}else{el.classList.remove('hide');}}
+function setHero(){
+  const bsrc=bodyImgSrc(S.body),bodyImg=document.getElementById('bodyImg'),fb=document.getElementById('bodyFb');
+  if(bsrc){fb.classList.remove('show');setLayer(bodyImg,bsrc);}else{bodyImg.classList.add('hide');fb.classList.add('show');document.getElementById('bodyChip').style.background=BODY[S.body].c;}
+  setLayer(document.getElementById('strapImg'),strapImgSrc(S.strap));
+  setLayer(document.getElementById('cardImg'),cardImgSrc(S.card));
+}
+function overlay(){const ov=document.getElementById('ov'),f=FOIL[S.foil];
+  if(!S.text){ov.textContent='YOUR NAME';ov.classList.add('ph');}else{ov.textContent=S.text;ov.classList.remove('ph');}
+  ov.style.fontFamily=FONTMAP[S.font];ov.style.fontStyle=S.font==='script'?'italic':'normal';ov.style.color=f.c==='transparent'?'rgba(255,255,255,.24)':f.c;}
+function renderSteps(){const m=document.getElementById('steps');m.innerHTML='';STEPS.forEach((s,i)=>{
+  const el=document.createElement('div');el.className='step'+(i===step?' active':'')+(i<step?' done':'');
+  el.innerHTML=`<div class="dot">${i<step?'✓':i+1}</div><label>${s.label}</label>`;
+  el.onclick=()=>{if(i<=maxR){step=i;render();}};m.appendChild(el);});}
+function presetRow(){return `<div class="presets" id="presets">${PRESETS.map((p,i)=>{
+  const sel=S.body===p.body&&S.card===p.card&&S.strap===p.strap&&S.foil===p.foil;
+  return `<button class="preset${sel?' sel':''}" data-i="${i}"><span class="d"><i style="background:${BODY[p.body].c}"></i><i style="background:${CARD[p.card].c}"></i><i style="background:${STRAPS[p.strap].f}"></i></span>${p.n}</button>`;}).join('')}</div>`;}
+function render(){
+  maxR=Math.max(maxR,step);renderSteps();setHero();overlay();
+  document.getElementById('rb').textContent=`STEP ${step+1} / 5`;
+  document.getElementById('price').textContent=yen(BASE_PRICE+FOIL[S.foil].add);
+  const cur=STEPS[step],p=document.getElementById('panel');
+  if(cur.key==='model'){
+    p.innerHTML=`<div class="pe">${cur.en}</div><h2>${cur.jp}</h2><div class="cur">機種別に最適化して製作します（必須）</div>
+      <select id="msel"><option value="">― 選択してください ―</option>${MODELS.map(m=>`<option ${S.model===m?'selected':''}>${m}</option>`).join('')}</select>
+      <div class="desc">対応機種は順次追加中。カメラ穴・ボタン位置を機種ごとに最適化します。</div>`;
+    p.querySelector('#msel').onchange=e=>{S.model=e.target.value;render();};
+  } else if(cur.key==='foil'){
+    p.innerHTML=`<div class="pe">${cur.en}</div><h2>${cur.jp}</h2><div class="cur">${FOIL[S.foil].n}${S.text?'「'+S.text+'」':''}・無料</div>
+      <div class="eng"><input id="etext" maxlength="3" value="${S.text.replace(/"/g,'&quot;')}" placeholder="例）A.H">
+        <div class="erow"><div><div class="sl">箔の色</div><div class="swbig" id="sw"></div></div>
+          <div><div class="sl">書体（${S.text.length}/3）</div><div class="fonts" id="fonts">
+            <button class="fontbtn f-serif ${S.font==='serif'?'sel':''}" data-f="serif">Aa</button>
+            <button class="fontbtn f-sans ${S.font==='sans'?'sel':''}" data-f="sans">Aa</button>
+            <button class="fontbtn f-script ${S.font==='script'?'sel':''}" data-f="script">Aa</button></div></div></div></div>
+      <div class="desc">入力するとプレビューに反映。SILVER / GOLD は +${yen(1100)}。刻印なし（BLANK）も選べます。</div>`;
+    const sw=p.querySelector('#sw');FOIL.forEach((it,i)=>{const b=document.createElement('button');b.className='sw'+(i===S.foil?' is-sel':'');
+      if(it.c==='transparent')b.classList.add('sw--blank');else b.setAttribute('style',swStyle(it));b.title=it.n;b.onclick=()=>{S.foil=i;render();};sw.appendChild(b);});
+    p.querySelector('#etext').oninput=e=>{S.text=e.target.value;overlay();p.querySelector('.cur').textContent=FOIL[S.foil].n+(S.text?'「'+S.text+'」':'')+'・無料';p.querySelector('.sl + .fonts');};
+    p.querySelectorAll('#fonts .fontbtn').forEach(b=>b.onclick=()=>{S.font=b.dataset.f;p.querySelectorAll('#fonts .fontbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');overlay();});
+  } else {
+    const list=cur.list,selName=cur.key==='card'?CARD[S.card].n+'（内面 '+CARD[S.card].innerName+'）':list[S[cur.key]].n;
+    p.innerHTML=`<div class="pe">${cur.en}</div><h2>${cur.jp}</h2>${cur.key==='body'?presetRow():''}
+      <div class="cur" id="cur">${selName}</div><div class="swbig ${cur.key==='strap'?'scroll':''}" id="sw"></div><div class="desc" id="desc"></div>`;
+    const sw=p.querySelector('#sw');list.forEach((it,i)=>{const b=document.createElement('button');b.className='sw'+(i===S[cur.key]?' is-sel':'');
+      b.setAttribute('style',swStyle(it));b.title=it.n;b.onclick=()=>{S[cur.key]=i;render();};sw.appendChild(b);});
+    if(cur.key==='body'){p.querySelector('#desc').textContent='トリヨンラグーンレザー・全7色。';
+      p.querySelectorAll('#presets .preset').forEach(b=>b.onclick=()=>{const pp=PRESETS[+b.dataset.i];S.body=pp.body;S.card=pp.card;S.strap=pp.strap;S.foil=pp.foil;render();});}
+    if(cur.key==='card')p.querySelector('#desc').textContent='外側と内面で異なる色を選べます。';
+    if(cur.key==='strap')p.querySelector('#desc').textContent=STRAPS[S.strap].real?'全14色。選ぶと実画像で確認できます。':'※両面ツートンは表面色の代表画像を表示。';
+  }
+  document.getElementById('prev').disabled=step===0;
+  const next=document.getElementById('next');
+  if(step===STEPS.length-1){next.textContent='バッグに追加';next.disabled=!S.model;}else{next.textContent='次へ';next.disabled=(step===0&&!S.model);}
+}
+document.getElementById('prev').onclick=()=>{if(step>0){step--;render();}};
+document.getElementById('next').onclick=()=>{if(step<STEPS.length-1){step++;render();}
+  else if(S.model)alert(`カートに追加（デモ）\n機種:${S.model}\n${BODY[S.body].n} / ${CARD[S.card].n} / ${STRAPS[S.strap].n}\n刻印:${FOIL[S.foil].n}${S.text?'「'+S.text+'」':''}\n${yen(BASE_PRICE+FOIL[S.foil].add)}`);};
+render();
+</script>
+</body>
+</html>

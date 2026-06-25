@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHATONA カスタマイザー｜OPTIMAL（タブ式・統合版）</title>
+<link rel="stylesheet" href="assets/customizer.css">
+<style>
+  :root{ --bar-h:74px; }
+  body{background:var(--bg);}
+  .app{max-width:1080px;margin:0 auto;}
+  .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,48px);
+    padding:clamp(18px,3vw,30px) clamp(16px,3vw,22px) calc(var(--bar-h) + 28px);align-items:start;}
+
+  /* ── プレビュー ── */
+  .preview-col{position:sticky;top:clamp(16px,2vw,24px);}
+  .stage-img{container-type:inline-size;background:#fff;border-radius:8px;aspect-ratio:3/4;overflow:hidden;position:relative;
+    box-shadow:0 30px 60px -42px rgba(40,32,22,.5);}
+  .stage-img .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .35s ease;}
+  .layer-strap{z-index:0;}   /* 金具で本体に接続し下へ（透過PNG） */
+  .layer-body{z-index:1;}  /* 本体は透過PNG */
+  .layer-card{z-index:2;}    /* カードケース（本体前面に装着・透過PNG） */
+  .layer.hide{opacity:0;}
+  .body-fallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:1;}
+  .body-fallback.show{display:flex;}
+  .body-fallback .chip{width:76px;height:108px;border-radius:14px;box-shadow:0 10px 24px -12px rgba(0,0,0,.45);}
+  .body-fallback .ft{font-size:11px;color:var(--sub);letter-spacing:.02em;}
+  .combo-badge2{position:absolute;top:14px;left:14px;font-family:var(--en);font-size:clamp(10px,2.6cqw,12px);
+    letter-spacing:.03em;background:rgba(255,255,255,.9);padding:6px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+  .combo-badge2 b{font-weight:600;}
+  /* 刻印プレビューは一旦非表示（刻印タブ・項目はUIに残す）。実画像合成の精度確認後に再開予定。 */
+  .engrave-ov{display:none;position:absolute;top:37%;left:0;right:0;z-index:3;text-align:center;pointer-events:none;
+    letter-spacing:.14em;font-size:4.1cqw;color:#cfd2d6;text-shadow:0 1px 1px rgba(0,0,0,.45);transition:.2s;white-space:nowrap;overflow:hidden;}
+  .engrave-ov.ph{opacity:.3;font-style:italic;}
+  .ov-note{position:absolute;bottom:12px;right:13px;font-size:10px;color:var(--sub);background:rgba(255,255,255,.82);
+    padding:3px 8px;border-radius:99px;opacity:0;transition:.2s;}
+  .ov-note.show{opacity:1;}
+
+  /* ── 右：設定 ── */
+  .head .eyebrow{margin-bottom:7px;}
+  .head h1{font-family:var(--serif);font-weight:500;font-size:clamp(23px,4.2vw,30px);margin:0 0 6px;line-height:1.15;}
+  .head .price{font-family:var(--en);font-size:clamp(18px,3.4vw,22px);}
+
+  /* おすすめ配色（細い1行） */
+  .presets{margin:18px 0 4px;}
+  .presets .lab{font-size:11.5px;color:var(--sub);margin-bottom:9px;letter-spacing:.02em;}
+  .preset-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .preset-row::-webkit-scrollbar{display:none;}
+  .preset{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;
+    border-radius:99px;padding:6px 12px 6px 7px;font-size:11.5px;white-space:nowrap;}
+  .preset.sel{border-color:var(--ink);background:#faf7f2;}
+  .preset .dots{display:flex;}
+  .preset .dots i{width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.1);margin-left:-4px;}
+  .preset .dots i:first-child{margin-left:0;}
+
+  /* タブ（パターン4の核：色ドットで全パーツの状態を可視化） */
+  .tabs{display:flex;gap:2px;margin-top:18px;border-bottom:1px solid var(--line);overflow-x:auto;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:1 0 auto;min-width:72px;background:none;border:none;padding:12px 6px 13px;font-family:var(--en);
+    font-size:11px;letter-spacing:.04em;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px;
+    transition:color .15s,border-color .15s;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;}
+  .tab .tdot{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.16);position:relative;}
+  .tab .tdot.blank{background:#fff;}
+  .tab .tdot.blank::before{content:"";position:absolute;top:50%;left:2px;width:13px;height:1.4px;background:#c2392f;transform:rotate(-45deg);}
+  .tab .tdot.empty{background:#fff;border-style:dashed;}
+  .tab .tname{white-space:nowrap;}
+  .tab.active{color:var(--ink);border-bottom-color:var(--ink);}
+  .tab .check{position:absolute;top:6px;right:50%;margin-right:-20px;font-size:9px;color:#6f8f5e;}
+
+  /* タブパネル（選択中パーツだけ） */
+  .tabpanel{padding:18px;min-height:188px;border:1px solid var(--line);border-radius:8px;margin-top:4px;background:#fff;}
+  .tabpanel .ph{font-family:var(--en);font-size:11.5px;letter-spacing:.05em;color:var(--sub);text-transform:uppercase;margin-bottom:3px;}
+  .tabpanel .cur{font-family:var(--serif);font-size:clamp(19px,3.4vw,23px);margin:0 0 16px;line-height:1.25;}
+  .swbig{display:flex;flex-wrap:wrap;gap:11px;}
+  .swbig.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;}
+  .swbig.scroll::-webkit-scrollbar{display:none;}
+  .swbig .sw{width:42px;height:42px;flex:0 0 auto;}
+  @media(hover:none){.swbig .sw{width:46px;height:46px;}}
+  .hint{font-size:12px;color:var(--sub);line-height:1.7;margin-top:15px;}
+  select{width:100%;padding:14px;border:1px solid var(--line);border-radius:4px;background:#fff;font-family:var(--jp);
+    font-size:15px;color:var(--ink);appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237c736a' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;}
+  select.miss{border-color:#c2392f;}
+  /* 刻印タブ */
+  .eng input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:4px;font-family:var(--jp);font-size:15px;letter-spacing:.05em;margin-bottom:14px;}
+  .eng .erow{display:flex;gap:22px;flex-wrap:wrap;}
+  .eng .sub-lab{font-family:var(--en);font-size:11px;letter-spacing:.05em;color:var(--sub);margin-bottom:8px;display:flex;justify-content:space-between;gap:12px;}
+  .fonts{display:flex;gap:8px;}
+  .fontbtn{border:1px solid var(--line);background:#fff;border-radius:6px;width:46px;height:42px;font-size:16px;}
+  .fontbtn.sel{border-color:var(--ink);}
+  .fontbtn.f-serif{font-family:var(--serif);}.fontbtn.f-sans{font-family:var(--en);}.fontbtn.f-script{font-family:'Cormorant Garamond',cursive;font-style:italic;}
+
+  /* ── 固定CTA ── */
+  .cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding:11px clamp(16px,3vw,22px) calc(11px + env(safe-area-inset-bottom));}
+  .cta-bar .inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;}
+  .cta-bar .price{font-family:var(--en);white-space:nowrap;}
+  .cta-bar .price b{font-size:clamp(18px,4.6vw,21px);font-weight:400;}
+  .cta-bar .price span{display:block;font-size:10px;color:var(--sub);letter-spacing:.06em;}
+  .cta-bar .btn-cart{flex:1;width:auto;padding:16px;}
+
+  /* ── レスポンシブ ── */
+  @media(max-width:860px){
+    /* gridをやめてblock積みに（sticky不具合と余白を解消） */
+    .grid{display:block;padding:10px 16px calc(var(--bar-h) + 20px);}
+    .preview-col{position:static;}
+    /* プレビューは高さ基準でコンパクトに、中央寄せ */
+    .stage-img{height:min(42vh,340px);width:auto;aspect-ratio:3/4;max-width:86vw;margin:0 auto;}
+    /* 代わりにタブバーを上部固定（色ドットで選択状態が常に見える） */
+    .head{margin-top:14px;}
+    .tabs{position:sticky;top:0;z-index:6;background:var(--bg);margin-top:16px;
+      box-shadow:0 6px 10px -10px rgba(40,32,22,.3);}
+    .tab{flex:0 0 auto;min-width:74px;}
+    .tabpanel{min-height:0;padding-top:18px;}
+  }
+  @media(max-width:480px){
+    .grid{padding-left:14px;padding-right:14px;}
+    .stage-img{height:min(40vh,300px);}
+    .swbig .sw{width:42px;height:42px;}
+  }
+  @media(max-width:360px){ .stage-img{height:36vh;} .tab{min-width:64px;} }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="grid">
+    <!-- プレビュー -->
+    <div class="preview-col">
+      <div class="stage-img" id="stage">
+        <img class="layer layer-strap" id="strapImg" src="" alt="ストラップ">
+        <img class="layer layer-body"  id="bodyImg"  src="" alt="本体">
+        <img class="layer layer-card"  id="cardImg"  src="" alt="カードケース">
+        <div class="body-fallback" id="bodyFb"><span class="chip" id="bodyChip"></span><span class="ft">本体カラー（実画像準備中）</span></div>
+        <div class="engrave-ov ph" id="ov">YOUR NAME</div>
+        <span class="ov-note" id="ovnote">両面仕様は表面色の代表画像</span>
+      </div>
+    </div>
+
+    <!-- 設定 -->
+    <div class="config">
+      <div class="head">
+        <div class="eyebrow">Open The Door ・ Custom Order</div>
+        <h1>スマホカードケース</h1>
+        <div class="price" id="price">¥29,920</div>
+      </div>
+
+      <div class="presets">
+        <div class="lab">おすすめ配色から選ぶ（タップで一括／後から1色ずつ調整できます）</div>
+        <div class="preset-row" id="presetRow"></div>
+      </div>
+
+      <div class="tabs" id="tabs"></div>
+      <div class="tabpanel" id="tabpanel"></div>
+    </div>
+  </div>
+
+  <div class="cta-bar"><div class="inner">
+    <div class="price"><b id="barprice">¥29,920</b><span>税込・送料無料</span></div>
+    <button class="btn-cart" id="cart" disabled>機種を選択してください</button>
+  </div></div>
+</div>
+
+<script src="assets/case-data.js"></script>
+<script>
+const S={body:0,card:0,strap:0,foil:0,model:'',text:'',font:'serif'};
+const FONTMAP={serif:"'Cormorant Garamond',serif",sans:"'Jost',sans-serif",script:"'Cormorant Garamond',cursive"};
+const TABS=[
+  {key:'model',en:'機種'},
+  {key:'body', en:'本体'},
+  {key:'card', en:'カード'},
+  {key:'strap',en:'ストラップ'},
+  {key:'foil', en:'刻印'},
+];
+const PRESETS=[
+  {n:'王道ベージュ', body:0,card:0,strap:0,foil:0},
+  {n:'モノトーン',   body:3,card:0,strap:6,foil:1},
+  {n:'差し色オレンジ',body:0,card:0,strap:4,foil:2},
+  {n:'ブルー基調',   body:4,card:3,strap:3,foil:0},
+  {n:'ピンク',       body:6,card:6,strap:1,foil:2},
+];
+let active=1; // 初期は本体タブ
+
+function tdotStyle(t){
+  if(t.key==='model') return {cls:S.model?'':'empty', style:S.model?'background:#2b2723':''};
+  if(t.key==='foil'){const f=FOIL[S.foil];return f.c==='transparent'?{cls:'blank',style:''}:{cls:'',style:swStyle(f)};}
+  const it=(t.key==='body'?BODY:t.key==='card'?CARD:STRAPS)[S[t.key]];
+  return {cls:'',style:swStyle(it)};
+}
+function renderTabs(){
+  const m=document.getElementById('tabs');m.innerHTML='';
+  TABS.forEach((t,i)=>{
+    const d=tdotStyle(t);
+    const b=document.createElement('button');b.className='tab'+(i===active?' active':'');
+    const done=(t.key==='model')?!!S.model:false;
+    b.innerHTML=`<span class="tdot ${d.cls}" style="${d.style}"></span><span class="tname">${t.en}</span>${done?'<span class="check">✓</span>':''}`;
+    b.onclick=()=>{active=i;render();b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});};
+    m.appendChild(b);
+  });
+}
+function renderOverlay(){
+  const ov=document.getElementById('ov'),f=FOIL[S.foil];
+  if(!S.text){ov.textContent='YOUR NAME';ov.classList.add('ph');}else{ov.textContent=S.text;ov.classList.remove('ph');}
+  ov.style.fontFamily=FONTMAP[S.font];ov.style.fontStyle=(S.font==='script')?'italic':'normal';
+  ov.style.color=f.c==='transparent'?'rgba(255,255,255,.24)':f.c;
+}
+function renderPanel(){
+  const t=TABS[active],p=document.getElementById('tabpanel');
+  if(t.key==='model'){
+    p.innerHTML=`<div class="ph">機種を選択（必須）</div><div class="cur">${S.model||'未選択'}</div>
+      <select id="msel" aria-label="機種"><option value="">― 選択してください ―</option>${MODELS.map(m=>`<option ${S.model===m?'selected':''}>${m}</option>`).join('')}</select>
+      <div class="hint">機種ごとにカメラ穴・ボタン位置を最適化して製作します。</div>`;
+    const ms=p.querySelector('#msel');ms.onchange=e=>{S.model=e.target.value;render();};
+    return;
+  }
+  if(t.key==='foil'){
+    p.innerHTML=`<div class="ph">刻印（名入れ・無料）</div><div class="cur">${FOIL[S.foil].n}${S.text?'「'+S.text+'」':''}</div>
+      <div class="eng">
+        <input id="etext" maxlength="3" value="${S.text.replace(/"/g,'&quot;')}" placeholder="例）A.H" aria-label="刻印テキスト">
+        <div class="erow">
+          <div><div class="sub-lab">箔の色</div><div class="swbig" id="foilSw"></div></div>
+          <div><div class="sub-lab">書体 <span style="color:var(--sub)">${S.text.length}/3</span></div>
+            <div class="fonts" id="fonts">
+              <button class="fontbtn f-serif ${S.font==='serif'?'sel':''}" data-f="serif">Aa</button>
+              <button class="fontbtn f-sans ${S.font==='sans'?'sel':''}" data-f="sans">Aa</button>
+              <button class="fontbtn f-script ${S.font==='script'?'sel':''}" data-f="script">Aa</button>
+            </div></div>
+        </div>
+      </div>
+      <div class="hint">入力すると左のプレビューに反映されます。SILVER / GOLD は +${yen(1100)}。</div>`;
+    const sw=p.querySelector('#foilSw');
+    FOIL.forEach((item,i)=>{const b=document.createElement('button');b.className='sw'+(i===S.foil?' is-sel':'');
+      if(item.c==='transparent')b.classList.add('sw--blank');else b.setAttribute('style',swStyle(item));
+      b.title=item.n;b.onclick=()=>{S.foil=i;render();};sw.appendChild(b);});
+    const et=p.querySelector('#etext');et.oninput=e=>{S.text=e.target.value;renderOverlay();
+      document.getElementById('barprice');p.querySelector('.cur').textContent=FOIL[S.foil].n+(S.text?'「'+S.text+'」':'');
+      p.querySelector('.sub-lab span').textContent=S.text.length+'/3';renderTabs();};
+    p.querySelectorAll('#fonts .fontbtn').forEach(b=>b.onclick=()=>{S.font=b.dataset.f;
+      p.querySelectorAll('#fonts .fontbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');renderOverlay();});
+    return;
+  }
+  // body / card / strap
+  const list=t.key==='body'?BODY:t.key==='card'?CARD:STRAPS;
+  const curName=t.key==='card'?CARD[S.card].n+'（内面 '+CARD[S.card].innerName+'）':list[S[t.key]].n;
+  p.innerHTML=`<div class="ph">${t.en==='本体'?'本体カラー':t.en+'カラー'}</div><div class="cur">${curName}</div>
+    <div class="swbig ${t.key==='strap'?'scroll':''}" id="sw"></div><div class="hint" id="hint"></div>`;
+  const sw=p.querySelector('#sw');
+  list.forEach((item,i)=>{const b=document.createElement('button');b.className='sw'+(i===S[t.key]?' is-sel':'');
+    b.setAttribute('style',swStyle(item));b.title=item.n;b.onclick=()=>{S[t.key]=i;render();};sw.appendChild(b);});
+  const hint=p.querySelector('#hint');
+  if(t.key==='strap')hint.textContent=STRAPS[S.strap].real?'選ぶと実画像でプレビューが切り替わります（全14色）。':'※両面ツートンは表面色の代表画像を表示しています。';
+  if(t.key==='body')hint.textContent='トリヨンラグーンレザー・全7色。※本体色変更は本来別商品（理想は本ページ内切替＝SKU再設計）。';
+  if(t.key==='card')hint.textContent='外側と内面で異なる色。のぞくたびに楽しい配色に。';
+}
+function setLayer(el,src){
+  if(!src){el.classList.add('hide');return;}
+  if(el.getAttribute('src')!==src){el.classList.add('hide');setTimeout(()=>{el.src=src;el.classList.remove('hide');},170);}
+  else{el.classList.remove('hide');}
+}
+function renderStage(){
+  // 本体レイヤー（実画像／未取得は色チップにフォールバック）
+  const bsrc=bodyImgSrc(S.body),bodyImg=document.getElementById('bodyImg'),fb=document.getElementById('bodyFb');
+  if(bsrc){fb.classList.remove('show');setLayer(bodyImg,bsrc);}
+  else{bodyImg.classList.add('hide');fb.classList.add('show');document.getElementById('bodyChip').style.background=BODY[S.body].c;}
+  // ストラップ・カードケース（本体と同一キャンバスのレイヤー＝重ねて合成）
+  setLayer(document.getElementById('strapImg'),strapImgSrc(S.strap));
+  const csrc=cardImgSrc(S.card);
+  setLayer(document.getElementById('cardImg'),csrc);
+  // 注記（未取得パーツの代替表示を明示）
+  const note=document.getElementById('ovnote');let msg='';
+  if(!bsrc)msg='本体ピンクは実画像準備中（色で表示）';
+  else if(!csrc)msg='このカードケース柄は実画像準備中';
+  else if(!STRAPS[S.strap].layerReal)msg='ストラップ裏面の色は代表表示';
+  if(msg)note.textContent=msg;
+  note.classList.toggle('show',!!msg);
+}
+function render(){
+  renderStage();
+  renderOverlay();renderTabs();renderPanel();renderPresets();
+  const pr=yen(BASE_PRICE+FOIL[S.foil].add);
+  document.getElementById('price').textContent=pr;document.getElementById('barprice').textContent=pr;
+  const c=document.getElementById('cart');
+  if(S.model){c.disabled=false;c.textContent='ショッピングバッグに追加';}else{c.disabled=true;c.textContent='機種を選択してください';}
+}
+function renderPresets(){
+  const m=document.getElementById('presetRow');m.innerHTML='';
+  PRESETS.forEach(p=>{
+    const sel=(S.body===p.body&&S.card===p.card&&S.strap===p.strap&&S.foil===p.foil);
+    const b=document.createElement('button');b.className='preset'+(sel?' sel':'');
+    b.innerHTML=`<span class="dots"><i style="background:${BODY[p.body].c}"></i><i style="background:${CARD[p.card].c}"></i><i style="background:${STRAPS[p.strap].f}"></i></span>${p.n}`;
+    b.onclick=()=>{S.body=p.body;S.card=p.card;S.strap=p.strap;S.foil=p.foil;render();};
+    m.appendChild(b);
+  });
+}
+document.getElementById('cart').onclick=()=>{const c=document.getElementById('cart');
+  if(c.disabled){active=0;render();document.getElementById('tabpanel').scrollIntoView({behavior:'smooth',block:'center'});return;}
+  alert(`カートに追加（デモ）\n機種:${S.model}\n本体:${BODY[S.body].n} / カード:${CARD[S.card].n} / ストラップ:${STRAPS[S.strap].n}\n刻印:${FOIL[S.foil].n}${S.text?'「'+S.text+'」':''}（${S.font}）\n${yen(BASE_PRICE+FOIL[S.foil].add)}`);};
+render();
+</script>
+</body>
+</html>
